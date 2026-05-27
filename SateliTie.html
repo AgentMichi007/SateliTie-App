@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SateliTie App</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-200">
+
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module">
+    
+    // 1. Importamos React y ReactDOM desde el servidor moderno ESM.sh
+    import React, { useState, useEffect } from 'https://esm.sh/react@18';
+    import { createRoot } from 'https://esm.sh/react-dom@18/client';
+    
+    // 2. Importamos TODOS tus íconos exactamente igual que en tu código original
+    import { 
+      Map as MapIcon, List, MessageSquare, User, Search, SlidersHorizontal, 
+      ShieldAlert, TreePine, Briefcase, HardHat, Scale, Settings, 
+      CheckCircle2, Clock, X, Coffee, ShieldCheck, Dumbbell, Gamepad2, 
+      Stethoscope, ShoppingBag, Bus, Moon, Sun, Globe, Edit3, Bell, 
+      Shield, HelpCircle, LogOut, ChevronRight, Target, Heart, Award, 
+      ChevronLeft, Leaf, Code, Filter, Send, Paperclip, MoreVertical, Calendar, Zap,
+      Eye, FileText, Activity
+    } from 'https://esm.sh/lucide-react@0.300.0';
+
+    // --- COMIENZA TU CÓDIGO ORIGINAL IDÉNTICO ---
+    const App = () => { 
+      const [activeTab, setActiveTab] = useState('explore'); 
+      const [viewMode, setViewMode] = useState('map'); 
+      const [layers, setLayers] = useState({ safety: true, recreation: true, transport: true });
+      const [selectedRoute, setSelectedRoute] = useState('none');
+      const [selectedJob, setSelectedJob] = useState(null);
+      
+      // Modales
+      const [showFilters, setShowFilters] = useState(false);
+      const [showProfileConfig, setShowProfileConfig] = useState(false);
+      const [showPrivacy, setShowPrivacy] = useState(false);
+      const [showHelp, setShowHelp] = useState(false);
+      const [activeChat, setActiveChat] = useState(null);
+
+      const [accessibility, setAccessibility] = useState({ theme: 'dark', colorBlind: 'none', language: 'es' });
+      const [notifications, setNotifications] = useState(true);
+      const [toast, setToast] = useState(null);
+
+      const showToast = (message) => { 
+        setToast(message);
+        setTimeout(() => setToast(null), 3000);
+      };
+
+      const isDark = accessibility.theme === 'dark';
+
+      // DATOS AMPLIADOS Y EXACTOS ALINEADOS A LAS RUTAS SVG
+      const jobs = [
+        { 
+          id: 1, title: "Auxiliar Administrativo", company: "Corporativo Zapopan", category: "admin", 
+          coords: { x: 35, y: 30 }, safety: "Seguro", flexible: true,
+          values: ["Inclusivo", "Salud Mental"], location: "Estación Zapopan Centro", nearRoute: ['line-3'],
+          salary: "$12,000", match: 94, reqs: ["Lic. Trunca", "Excel Avanzado"], benefits: ["SGMM", "Fondo Ahorro"]
+        },
+        { 
+          id: 2, title: "Ingeniero Civil Jr", company: "Desarrollos Belenes", category: "eng", 
+          coords: { x: 50, y: 50 }, safety: "Precaución", flexible: false,
+          values: ["Innovación", "Eco-friendly"], location: "Cruce L3/R622", nearRoute: ['line-3', 'route-622'],
+          salary: "$18,000", match: 82, reqs: ["Titulado", "AutoCAD"], benefits: ["Vales", "Bono Productividad"]
+        },
+        { 
+          id: 3, title: "Abogado Corporativo", company: "Firma Americana", category: "legal", 
+          coords: { x: 75, y: 52 }, safety: "Muy Seguro", flexible: true,
+          values: ["Feminista", "LGBT+"], location: "Colonia Americana", nearRoute: ['route-622'],
+          salary: "$25,000", match: 88, reqs: ["Inglés C1", "Derecho Mercantil"], benefits: ["Home Office", "Estacionamiento"]
+        },
+        { 
+          id: 4, title: "Médico General", company: "Hospital Real", category: "health", 
+          coords: { x: 20, y: 80 }, safety: "Seguro", flexible: false,
+          values: ["Humanismo", "Vegano"], location: "Real Center", nearRoute: [],
+          salary: "$22,000", match: 75, reqs: ["Cédula", "Turnos"], benefits: ["Comedor", "Seguro Vida"]
+        },
+        { 
+          id: 5, title: "Gerente de Tienda", company: "Retail Group", category: "service", 
+          coords: { x: 25, y: 52 }, safety: "Precaución", flexible: true,
+          values: ["Liderazgo", "LGBT+"], location: "Plaza Galerías", nearRoute: ['route-622'],
+          salary: "$16,000 + Com.", match: 90, reqs: ["Exp. 2 años", "Personal"], benefits: ["Descuentos", "Comisiones"]
+        },
+        { 
+          id: 6, title: "Desarrollador Frontend", company: "Tech Solutions", category: "dev", 
+          coords: { x: 70, y: 80 }, safety: "Muy Seguro", flexible: true,
+          values: ["LGBT+", "Pet Friendly", "Eco-friendly"], location: "Ciudad Creativa Digital", nearRoute: ['line-3'],
+          salary: "$35,000", match: 98, reqs: ["React", "Inglés B2"], benefits: ["100% Remoto", "Equipo Mac"]
+        },
+        { 
+          id: 7, title: "Diseñador UX/UI", company: "Agencia Creativa", category: "dev", 
+          coords: { x: 60, y: 35 }, safety: "Seguro", flexible: true,
+          values: ["Innovación", "Inclusivo"], location: "Providencia", nearRoute: ['line-3'],
+          salary: "$28,000", match: 95, reqs: ["Figma", "Portafolio UI"], benefits: ["Home Office", "Seguro Dental"]
+        },
+        { 
+          id: 8, title: "Analista Financiero", company: "Banco del Bajío", category: "admin", 
+          coords: { x: 15, y: 40 }, safety: "Riesgo", flexible: false,
+          values: ["Crecimiento", "Resultados"], location: "Plaza del Sol", nearRoute: ['route-622'],
+          salary: "$20,000", match: 86, reqs: ["Lic. Finanzas", "Excel Macro"], benefits: ["Caja Ahorro", "Vales"]
+        }
+      ];
+
+      const recreationPoints = [
+        { id: 101, name: "Parque Metropolitano", type: "park", x: 22, y: 18, icon: <TreePine size={14} />, color: "bg-emerald-500" },
+        { id: 102, name: "Bowling GDL", type: "leisure", x: 78, y: 82, icon: <Gamepad2 size={14} />, color: "bg-purple-500" },
+        { id: 103, name: "Smart Fit", type: "gym", x: 40, y: 40, icon: <Dumbbell size={14} />, color: "bg-orange-500" },
+        { id: 104, name: "Café de Autor", type: "cafe", x: 65, y: 35, icon: <Coffee size={14} />, color: "bg-amber-700" },
+      ];
+
+      const messagesData = [
+        { 
+          id: 1, sender: "Corporativo Zapopan", role: "Auxiliar Administrativo", time: "10:30 AM", unread: 2, 
+          status: "Entrevista Agendada", statusColor: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
+          history: [
+            { type: 'them', text: "¡Hola Dylan! Revisamos tu Súper-Perfil y nos encantó tu experiencia.", time: "10:15 AM" },
+            { type: 'them', text: "¿Tendrías disponibilidad para una videollamada mañana a las 4 PM?", time: "10:16 AM" },
+            { type: 'me', text: "¡Hola! Claro que sí, mañana a las 4 PM me queda perfecto. ¿Sería por Meet?", time: "10:20 AM" },
+            { type: 'them', text: "Excelente. Sí, te acabo de enviar la liga a tu correo. ¡Nos vemos!", time: "10:30 AM" }
+          ]
+        },
+        { 
+          id: 2, sender: "Tech Solutions", role: "Desarrollador Frontend", time: "Ayer", unread: 1, 
+          status: "Prueba Técnica", statusColor: "text-purple-500 bg-purple-500/10 border-purple-500/20",
+          history: [
+            { type: 'them', text: "Hola Dylan, avanzaste a la fase técnica. Te enviamos el repo.", time: "Ayer" }
+          ]
+        },
+        { 
+          id: 3, sender: "Firma Americana", role: "Abogado Corporativo", time: "Lun", unread: 0, 
+          status: "En Revisión", statusColor: "text-amber-500 bg-amber-500/10 border-amber-500/20",
+          history: [
+            { type: 'me', text: "Hola, adjunto mi portafolio actualizado.", time: "Lun" },
+            { type: 'them', text: "Recibido. Lo pasaremos al área legal para revisión.", time: "Lun" }
+          ]
+        },
+        { 
+          id: 4, sender: "Retail Group", role: "Gerente de Tienda", time: "Dom", unread: 0, 
+          status: "Finalista", statusColor: "text-[#00B0FF] bg-sky-500/10 border-sky-500/20",
+          history: [
+            { type: 'them', text: "¡Felicidades! Eres uno de los 3 finalistas para el puesto.", time: "Dom" }
+          ]
+        }
+      ];
+
+      const getPinIcon = (category) => {
+        switch(category) {
+          case 'admin': return <Briefcase size={12} className="text-white" />;
+          case 'eng': return <HardHat size={12} className="text-white" />;
+          case 'legal': return <Scale size={12} className="text-white" />;
+          case 'health': return <Stethoscope size={12} className="text-white" />;
+          case 'service': return <ShoppingBag size={12} className="text-white" />;
+          case 'dev': return <Code size={12} className="text-white" />;
+          default: return <Briefcase size={12} className="text-white" />;
+        }
+      };
+
+      const getPinColor = (category) => {
+        const cb = accessibility.colorBlind;
+        if (cb === 'protanopia' || cb === 'deuteranopia') return category === 'eng' ? 'bg-yellow-500 text-black' : 'bg-blue-600';
+        if (cb === 'tritanopia') return category === 'health' ? 'bg-cyan-700' : 'bg-red-500';
+        switch(category) {
+          case 'admin': return 'bg-[#00B0FF]';
+          case 'eng': return 'bg-amber-500';
+          case 'legal': return 'bg-rose-600';
+          case 'health': return 'bg-emerald-500';
+          case 'service': return 'bg-purple-600';
+          case 'dev': return 'bg-indigo-500';
+          default: return 'bg-slate-400';
+        }
+      };
+
+      // MAPA SVG MEJORADO (Ríos, Parques y Calles)
+      const RealMapBackground = () => (
+        <svg className="absolute inset-0 w-full h-full bg-[#f1f3f5] dark:bg-slate-900" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <pattern id="cityGrid" width="10" height="10" patternUnits="userSpaceOnUse">
+              <rect x="1" y="1" width="3.5" height="3.5" rx="0.5" fill={isDark ? "#1e293b" : "#e2e8f0"} />
+              <rect x="5.5" y="1" width="3.5" height="3.5" rx="0.5" fill={isDark ? "#1e293b" : "#e2e8f0"} />
+              <rect x="1" y="5.5" width="3.5" height="3.5" rx="0.5" fill={isDark ? "#1e293b" : "#e2e8f0"} />
+              <rect x="5.5" y="5.5" width="3.5" height="3.5" rx="0.5" fill={isDark ? "#1e293b" : "#e2e8f0"} />
+            </pattern>
+            <filter id="glowL3" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#cityGrid)" />
+
+          {/* Áreas Geográficas Mejoradas (Parques y Río) */}
+          <rect x="15" y="15" width="12" height="10" rx="2" fill="#059669" opacity={isDark ? "0.15" : "0.2"} />
+          <rect x="65" y="70" width="15" height="20" rx="3" fill="#059669" opacity={isDark ? "0.15" : "0.2"} />
+          <path d="M 0 30 Q 25 40 50 35 T 100 50 L 100 58 Q 75 48 50 43 T 0 38 Z" fill="#0284c7" opacity={isDark ? "0.15" : "0.2"} />
+
+          {/* RUTA LÍNEA 3 (AZUL) */}
+          {layers.transport && selectedRoute !== 'route-622' && (
+            <g className="animate-in fade-in duration-500">
+              <path d="M 15 0 L 35 30 L 50 50 L 70 80 L 85 100" fill="none" stroke="#00B0FF" strokeWidth="15" opacity={isDark ? "0.15" : "0.1"} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              <path d="M 15 0 L 35 30 L 50 50 L 70 80 L 85 100" fill="none" stroke="#00B0FF" strokeWidth="2.5" strokeDasharray="3 2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" filter={isDark ? "url(#glowL3)" : ""} />
+              <circle cx="35" cy="30" r="1.5" fill="white" stroke="#00B0FF" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+              <circle cx="50" cy="50" r="1.5" fill="white" stroke="#00B0FF" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+              <circle cx="70" cy="80" r="1.5" fill="white" stroke="#00B0FF" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+            </g>
+          )}
+
+          {/* RUTA 622 (MORADA) */}
+          {layers.transport && selectedRoute !== 'line-3' && (
+            <g className="animate-in fade-in duration-500">
+              <path d="M 0 52 Q 50 20 100 52" fill="none" stroke="#a855f7" strokeWidth="15" opacity={isDark ? "0.15" : "0.1"} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <path d="M 0 52 Q 50 20 100 52" fill="none" stroke="#a855f7" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            </g>
+          )}
+        </svg>
+      );
+
+      const visibleJobs = jobs.filter(job => selectedRoute === 'none' || job.nearRoute.includes(selectedRoute));
+      // Identificar el máximo match para el badge TOP
+      const maxMatch = visibleJobs.length > 0 ? Math.max(...visibleJobs.map(j => j.match)) : 0;
+
+      return (
+        <div className={`min-h-screen flex items-center justify-center p-4 font-sans transition-colors duration-500 ${isDark ? 'bg-black' : 'bg-slate-200'}`} style={{ fontFamily: 'Montserrat, sans-serif' }}>
+          <style>{`@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap'); .no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }`}</style>
+
+          {/* MARCO DEL TELÉFONO */}
+          <div className={`w-[380px] h-[800px] rounded-[3rem] border-[14px] relative overflow-hidden shadow-2xl flex flex-col transition-colors duration-500 ${isDark ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-800 bg-white text-slate-800'}`}>
+            
+            {/* Notch */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-slate-800 rounded-b-3xl z-[100]"></div>
+
+            {/* TOAST NOTIFICATION */}
+            {toast && (
+              <div className="absolute top-10 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-5 py-3 rounded-full text-xs font-bold shadow-2xl z-[200] animate-in slide-in-from-top-5 flex items-center gap-2 border border-slate-600 whitespace-nowrap">
+                <CheckCircle2 size={16} className="text-[#00B0FF]"/> {toast}
+              </div>
+            )}
+
+            <div className="flex-1 relative overflow-hidden flex flex-col">
+              
+              {/* ==================== TAB: EXPLORAR ==================== */}
+              {activeTab === 'explore' && !showFilters && (
+                <div className="h-full w-full flex flex-col relative">
+                  
+                  <div className="absolute top-12 left-0 right-0 z-30 px-5 flex flex-col gap-3">
+                    <div className="flex items-center gap-2">
+                      <div className={`flex-1 backdrop-blur-xl shadow-lg rounded-2xl px-4 py-3.5 flex items-center gap-3 border ${isDark ? 'bg-slate-900/80 border-slate-700' : 'bg-white/90 border-slate-200'}`}>
+                        <Search size={18} className="text-slate-400" />
+                        <input type="text" placeholder="Puesto, empresa o zona..." className="bg-transparent border-none outline-none text-sm w-full font-semibold placeholder-slate-400" />
+                      </div>
+                      <button onClick={() => setShowFilters(true)} className="bg-[#00B0FF] p-3.5 rounded-2xl shadow-lg text-white active:scale-95 transition-transform relative">
+                        <SlidersHorizontal size={20} />
+                        <span className="absolute -top-1 -right-1 w-3 h-3 bg-rose-500 rounded-full border-2 border-[#00B0FF]"></span>
+                      </button>
+                    </div>
+
+                    {layers.transport && (
+                      <div className={`backdrop-blur-xl p-2 rounded-2xl shadow-lg border flex gap-2 overflow-x-auto no-scrollbar ${isDark ? 'bg-slate-900/80 border-slate-700' : 'bg-white/90 border-slate-200'}`}>
+                        <button onClick={() => setSelectedRoute('line-3')} className={`px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition-all ${selectedRoute === 'line-3' ? 'bg-[#00B0FF] text-white shadow-md shadow-[#00B0FF]/20' : isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-500'}`}>
+                          L3 Tren
+                        </button>
+                        <button onClick={() => setSelectedRoute('route-622')} className={`px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition-all ${selectedRoute === 'route-622' ? 'bg-purple-500 text-white shadow-md shadow-purple-500/20' : isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-500'}`}>
+                          Ruta 622
+                        </button>
+                        <button onClick={() => setSelectedRoute('none')} className={`px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition-all ${selectedRoute === 'none' ? 'bg-slate-700 text-white' : isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-500'}`}>
+                          Todas
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <button onClick={() => setViewMode(viewMode === 'map' ? 'list' : 'map')} className={`absolute top-36 right-5 z-30 text-[#00B0FF] p-3.5 rounded-full shadow-xl border flex items-center justify-center hover:scale-105 transition-all ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}>
+                    {viewMode === 'map' ? <List size={20} /> : <MapIcon size={20} />}
+                  </button>
+
+                  {/* LEYENDA DEL HEATMAP DE SEGURIDAD */}
+                  {layers.safety && viewMode === 'map' && (
+                    <div className={`absolute top-52 right-5 p-3 rounded-2xl shadow-xl border z-30 animate-in fade-in backdrop-blur-md ${isDark ? 'bg-slate-900/80 border-slate-700' : 'bg-white/90 border-slate-200'}`}>
+                      <p className="text-[8px] font-black uppercase tracking-widest text-slate-400 mb-2 border-b border-slate-600/50 pb-1">Seguridad</p>
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_5px_#10b981]"></div><span className="text-[9px] font-bold text-slate-300">Muy Seguro</span></div>
+                        <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-yellow-500 shadow-[0_0_5px_#eab308]"></div><span className="text-[9px] font-bold text-slate-300">Precaución</span></div>
+                        <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_5px_#f43f5e]"></div><span className="text-[9px] font-bold text-slate-300">Riesgo Alto</span></div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* VISTA MAPA */}
+                  {viewMode === 'map' ? (
+                    <div className="flex-1 relative overflow-hidden bg-[#e2e8f0]">
+                      <RealMapBackground />
+
+                      {/* Heatmap Seguridad */}
+                      {layers.safety && (
+                        <div className="absolute inset-0 z-0 pointer-events-none animate-in fade-in duration-1000">
+                          <div className="absolute top-[5%] left-[5%] w-[50%] h-[50%] bg-emerald-500/80 rounded-full blur-[60px] mix-blend-multiply"></div>
+                          <div className="absolute top-[35%] right-[5%] w-[45%] h-[45%] bg-rose-500/80 rounded-full blur-[60px] mix-blend-multiply"></div>
+                          <div className="absolute bottom-[10%] left-[20%] w-[40%] h-[40%] bg-yellow-500/60 rounded-full blur-[50px] mix-blend-multiply"></div>
+                        </div>
+                      )}
+
+                      {/* Zonas Ocio con Nombres */}
+                      {layers.recreation && (
+                        <div className="absolute inset-0 z-10 pointer-events-none">
+                          {recreationPoints.map(point => (
+                            <div key={point.id} className="absolute flex flex-col items-center" style={{ left: `${point.x}%`, top: `${point.y}%` }}>
+                              <div className={`${point.color} p-2 rounded-full text-white shadow-xl border-2 border-white/30 backdrop-blur-sm z-10`}>{point.icon}</div>
+                              <div className="mt-1 bg-slate-900/90 border border-slate-700 px-2 py-0.5 rounded shadow-lg">
+                                <span className="text-[7px] font-bold text-white whitespace-nowrap tracking-wider">{point.name}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Vacantes Cartográficas */}
+                      <div className="absolute inset-0 z-20 pointer-events-none">
+                        {visibleJobs.map(job => (
+                          <div key={job.id} onClick={() => setSelectedJob(job)} className={`absolute cursor-pointer pointer-events-auto transition-all duration-300 animate-in zoom-in ${getPinColor(job.category)} p-2 rounded-2xl shadow-xl border-2 border-white flex items-center justify-center hover:scale-110`} style={{ left: `calc(${job.coords.x}% - 14px)`, top: `calc(${job.coords.y}% - 14px)` }}>
+                            {getPinIcon(job.category)}
+                            
+                            {/* Rayo Parpadeante para Matches >= 90% */}
+                            {job.match >= 90 && (
+                              <div className="absolute -top-2 -right-2 bg-yellow-400 p-0.5 rounded-full border border-white shadow-[0_0_10px_rgba(250,204,21,0.8)] animate-pulse">
+                                <Zap size={10} className="text-black fill-black" />
+                              </div>
+                            )}
+                            
+                            {/* Indicador de filtro de ruta */}
+                            {selectedRoute !== 'none' && job.match < 90 && <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 rounded-full border-2 border-white animate-pulse"></div>}
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Controles Capas */}
+                      <div className="absolute bottom-28 left-5 flex flex-col gap-2 z-30">
+                        <button onClick={() => setLayers({...layers, transport: !layers.transport})} className={`flex items-center gap-3 w-40 px-3 py-2.5 rounded-xl shadow-lg text-[9px] font-black uppercase tracking-widest transition-all border ${layers.transport ? 'bg-[#00B0FF] text-white border-[#00B0FF]' : isDark ? 'bg-slate-900/90 text-slate-400 border-slate-700' : 'bg-white/90 text-slate-500 border-slate-200'}`}>
+                          <Bus size={14} /> Rutas L3/R622
+                        </button>
+                        <button onClick={() => setLayers({...layers, safety: !layers.safety})} className={`flex items-center gap-3 w-40 px-3 py-2.5 rounded-xl shadow-lg text-[9px] font-black uppercase tracking-widest transition-all border ${layers.safety ? 'bg-rose-600 text-white border-rose-600' : isDark ? 'bg-slate-900/90 text-slate-400 border-slate-700' : 'bg-white/90 text-slate-500 border-slate-200'}`}>
+                          <ShieldAlert size={14} /> Seguridad
+                        </button>
+                        <button onClick={() => setLayers({...layers, recreation: !layers.recreation})} className={`flex items-center gap-3 w-40 px-3 py-2.5 rounded-xl shadow-lg text-[9px] font-black uppercase tracking-widest transition-all border ${layers.recreation ? 'bg-purple-600 text-white border-purple-600' : isDark ? 'bg-slate-900/90 text-slate-400 border-slate-700' : 'bg-white/90 text-slate-500 border-slate-200'}`}>
+                          <Gamepad2 size={14} /> Zonas Ocio
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    /* VISTA LISTA */
+                    <div className={`flex-1 overflow-y-auto p-5 pt-48 pb-32 space-y-4 no-scrollbar ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
+                      <div className="mb-4">
+                        <h2 className="text-2xl font-black">{selectedRoute !== 'none' ? `Cerca de ${selectedRoute === 'line-3' ? 'Línea 3' : 'Ruta 622'}` : 'Todas las vacantes'}</h2>
+                        <p className="text-xs font-bold uppercase tracking-widest mt-1 text-[#00B0FF]">{visibleJobs.length} Resultados</p>
+                      </div>
+                      {/* ORDENAMOS POR MATCH PARA MOSTRAR LOS MEJORES ARRIBA */}
+                      {[...visibleJobs].sort((a,b) => b.match - a.match).map(job => (
+                        <div key={job.id} onClick={() => setSelectedJob(job)} className={`p-5 rounded-3xl shadow-sm border flex flex-col gap-4 cursor-pointer hover:shadow-lg transition-all ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                          <div className="flex gap-4">
+                            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg shrink-0 ${getPinColor(job.category)}`}>
+                              {getPinIcon(job.category)}
+                            </div>
+                            <div className="flex-1">
+                              <h3 className="font-bold text-base leading-tight">
+                                {job.title}
+                                {/* BADGE DE TOP MATCH */}
+                                {job.match === maxMatch && maxMatch > 0 && (
+                                  <span className="bg-yellow-400 text-black px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest ml-2 align-middle shadow-[0_0_8px_rgba(250,204,21,0.5)]">
+                                    Top
+                                  </span>
+                                )}
+                              </h3>
+                              <p className="text-xs text-[#00B0FF] font-bold mt-1">{job.company}</p>
+                              <div className="flex items-center gap-2 mt-3 flex-wrap">
+                                <span className="text-[9px] bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 px-2 py-1 rounded-md font-black uppercase tracking-wider">{job.match}% Match</span>
+                                <span className="text-[9px] bg-slate-500/10 text-slate-400 border border-slate-500/20 px-2 py-1 rounded-md font-bold">{job.salary}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* BOTTOM SHEET DE VACANTE */}
+                  {selectedJob && (
+                    <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm z-[60] flex items-end animate-in fade-in">
+                      <div className={`w-full h-[88%] rounded-t-[40px] p-6 shadow-2xl animate-in slide-in-from-bottom duration-300 flex flex-col ${isDark ? 'bg-slate-900 border-t border-slate-800' : 'bg-white border-t border-slate-200'}`}>
+                        <div className="w-12 h-1.5 rounded-full mx-auto mb-6 shrink-0 bg-slate-400/30"></div>
+                        
+                        <div className="flex-1 overflow-y-auto no-scrollbar pb-6 space-y-6">
+                          <div className="flex justify-between items-start">
+                            <div className="flex gap-4">
+                              <div className={`w-16 h-16 rounded-[1.2rem] flex items-center justify-center shadow-lg shrink-0 relative ${getPinColor(selectedJob.category)}`}>
+                                {getPinIcon(selectedJob.category)}
+                                {selectedJob.match >= 90 && (
+                                  <div className="absolute -top-2 -right-2 bg-yellow-400 p-1 rounded-full border-2 border-slate-900 shadow-[0_0_10px_rgba(250,204,21,0.8)]">
+                                    <Zap size={12} className="text-black fill-black" />
+                                  </div>
+                                )}
+                              </div>
+                              <div>
+                                <h2 className="text-xl font-black leading-tight tracking-tight">{selectedJob.title}</h2>
+                                <p className="text-[#00B0FF] text-sm font-bold mt-1">{selectedJob.company}</p>
+                              </div>
+                            </div>
+                            <button onClick={() => setSelectedJob(null)} className={`p-2 rounded-full shrink-0 ${isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-500'}`}><X size={20} /></button>
+                          </div>
+
+                          <div className="flex gap-4">
+                            <div className={`flex-1 p-4 rounded-3xl border flex flex-col items-center justify-center ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-100'}`}>
+                               <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Afinidad</p>
+                               <div className="text-3xl font-black text-emerald-500 drop-shadow-md">{selectedJob.match}%</div>
+                            </div>
+                            <div className={`flex-1 p-4 rounded-3xl border flex flex-col items-center justify-center ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-100'}`}>
+                               <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Salario Mensual</p>
+                               <div className="text-lg font-black text-slate-700 dark:text-white">{selectedJob.salary}</div>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className={`p-3 rounded-2xl border flex items-center gap-3 ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-slate-100'}`}>
+                              <Bus className="text-[#00B0FF]" size={16} />
+                              <div><p className="text-[8px] font-black text-slate-400 uppercase">Conectividad</p><p className="text-[11px] font-bold">{selectedJob.nearRoute.length ? 'Ruta Masiva' : 'Privada'}</p></div>
+                            </div>
+                            <div className={`p-3 rounded-2xl border flex items-center gap-3 ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-slate-100'}`}>
+                              <ShieldCheck className={selectedJob.safety === 'Seguro' || selectedJob.safety === 'Muy Seguro' ? 'text-emerald-500' : selectedJob.safety === 'Precaución' ? 'text-yellow-500' : 'text-rose-500'} size={16} />
+                              <div><p className="text-[8px] font-black text-slate-400 uppercase">Zona Segura</p><p className="text-[11px] font-bold">{selectedJob.safety}</p></div>
+                            </div>
+                            <div className={`p-3 rounded-2xl border flex items-center gap-3 ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-slate-100'}`}>
+                              <Clock className="text-purple-500" size={16} />
+                              <div><p className="text-[8px] font-black text-slate-400 uppercase">Jornada</p><p className="text-[11px] font-bold">{selectedJob.flexible ? 'Flexible' : 'Fija'}</p></div>
+                            </div>
+                            <div className={`p-3 rounded-2xl border flex items-center gap-3 ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-slate-100'}`}>
+                              <Target className="text-pink-500" size={16} />
+                              <div><p className="text-[8px] font-black text-slate-400 uppercase">Ubicación</p><p className="text-[11px] font-bold truncate max-w-[80px]">{selectedJob.location}</p></div>
+                            </div>
+                          </div>
+
+                          <div className="space-y-5 pt-2">
+                            <div>
+                              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2.5 flex items-center gap-1.5"><Heart size={12}/> ADN & Valores</p>
+                              <div className="flex flex-wrap gap-2">
+                                {selectedJob.values.map(v => <span key={v} className="text-[10px] bg-rose-500/10 text-rose-500 border border-rose-500/20 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider">{v}</span>)}
+                              </div>
+                            </div>
+                            <div>
+                              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2.5 flex items-center gap-1.5"><Briefcase size={12}/> Requisitos</p>
+                              <div className="flex flex-wrap gap-2">
+                                {selectedJob.reqs.map(r => <span key={r} className={`text-[10px] px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider border ${isDark ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-600'}`}>{r}</span>)}
+                              </div>
+                            </div>
+                            <div>
+                              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2.5 flex items-center gap-1.5"><Award size={12}/> Prestaciones Extra</p>
+                              <div className="flex flex-wrap gap-2">
+                                {selectedJob.benefits.map(b => <span key={b} className="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider">{b}</span>)}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <button className="w-full shrink-0 bg-[#00B0FF] text-white py-4 rounded-3xl font-black text-base uppercase tracking-widest shadow-xl shadow-[#00B0FF]/20 active:scale-95 transition-all mt-4 flex items-center justify-center gap-2">
+                          <Zap size={18}/> Postular Súper-Perfil
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ==================== TAB: BUZÓN ==================== */}
+              {activeTab === 'messages' && !activeChat && (
+                <div className={`h-full p-6 pt-14 flex flex-col transition-colors duration-300 ${isDark ? 'bg-slate-950' : 'bg-white'}`}>
+                  <div className="flex justify-between items-center mb-6">
+                    <h1 className="text-3xl font-black tracking-tight">Buzón</h1>
+                    <div className="p-2 bg-slate-800 rounded-full"><Search size={20} className="text-slate-400"/></div>
+                  </div>
+                  
+                  <div className="flex gap-2 overflow-x-auto no-scrollbar mb-6">
+                    <button className="px-4 py-1.5 bg-[#00B0FF] text-white rounded-full text-[10px] font-bold uppercase tracking-widest whitespace-nowrap">Todos</button>
+                    <button className="px-4 py-1.5 bg-slate-800 text-slate-400 rounded-full text-[10px] font-bold uppercase tracking-widest whitespace-nowrap border border-slate-700">No Leídos</button>
+                    <button className="px-4 py-1.5 bg-slate-800 text-slate-400 rounded-full text-[10px] font-bold uppercase tracking-widest whitespace-nowrap border border-slate-700">Entrevistas</button>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto no-scrollbar space-y-3 pb-24">
+                    {messagesData.map(msg => (
+                      <div key={msg.id} onClick={() => setActiveChat(msg)} className={`p-4 rounded-3xl flex flex-col gap-3 border cursor-pointer hover:scale-[1.02] transition-all ${isDark ? 'bg-slate-900/50 border-slate-800' : 'bg-slate-50 border-slate-100'}`}>
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center text-xl font-black text-slate-300 shrink-0">
+                            {msg.sender.charAt(0)}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex justify-between items-center mb-0.5">
+                              <h4 className={`font-bold text-sm truncate ${msg.unread ? 'text-white' : 'text-slate-400'}`}>{msg.sender}</h4>
+                              <span className="text-[9px] font-bold text-slate-500">{msg.time}</span>
+                            </div>
+                            <p className="text-xs text-[#00B0FF] font-bold truncate mb-1">{msg.role}</p>
+                            <div className="flex items-center justify-between">
+                              <p className={`text-xs truncate max-w-[180px] ${msg.unread ? 'font-medium text-slate-300' : 'text-slate-500'}`}>
+                                {msg.history[msg.history.length - 1].text}
+                              </p>
+                              {msg.unread > 0 && <div className="w-5 h-5 rounded-full bg-[#00B0FF] flex items-center justify-center text-[9px] font-bold text-white shrink-0">{msg.unread}</div>}
+                            </div>
+                          </div>
+                        </div>
+                        <div className={`mt-1 self-start px-3 py-1 rounded-md text-[9px] font-black uppercase tracking-widest border ${msg.statusColor}`}>
+                          {msg.status}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* ==================== MODAL: CHAT ACTIVO ==================== */}
+              {activeChat && (
+                <div className={`absolute inset-0 z-[90] flex flex-col animate-in slide-in-from-right duration-300 ${isDark ? 'bg-slate-950' : 'bg-white'}`}>
+                  <div className={`p-4 pt-12 flex items-center gap-4 border-b ${isDark ? 'border-slate-800 bg-slate-900/80 backdrop-blur-md' : 'border-slate-200 bg-white/80'}`}>
+                    <button onClick={() => setActiveChat(null)} className={`p-2 rounded-full ${isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-600'}`}><ChevronLeft size={20}/></button>
+                    <div className="flex-1">
+                      <h2 className="text-sm font-black tracking-tight leading-tight">{activeChat.sender}</h2>
+                      <p className="text-[10px] text-[#00B0FF] font-bold">{activeChat.role}</p>
+                    </div>
+                    <button className="p-2 text-slate-400"><MoreVertical size={20}/></button>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
+                    <div className="flex justify-center mb-6"><span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest bg-slate-900 px-3 py-1 rounded-full border border-slate-800">Hoy</span></div>
+                    
+                    {activeChat.history.map((h, i) => (
+                      <div key={i} className={`flex flex-col max-w-[80%] ${h.type === 'me' ? 'self-end items-end ml-auto' : 'self-start items-start'}`}>
+                        <div className={`p-3.5 rounded-2xl text-sm ${h.type === 'me' ? 'bg-[#00B0FF] text-white rounded-br-none' : 'bg-slate-800 text-slate-200 rounded-bl-none'}`}>
+                          {h.text}
+                        </div>
+                        <span className="text-[8px] font-bold text-slate-500 mt-1 mx-1">{h.time}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className={`p-4 border-t flex items-center gap-3 ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                    <button className="p-2 text-slate-400 hover:text-[#00B0FF] transition-colors"><Paperclip size={20}/></button>
+                    <input type="text" placeholder="Escribe un mensaje..." className="flex-1 bg-slate-800 text-sm p-3.5 rounded-2xl outline-none text-white border border-slate-700 focus:border-[#00B0FF] placeholder-slate-500" />
+                    <button className="p-3.5 bg-[#00B0FF] text-white rounded-2xl active:scale-95"><Send size={18}/></button>
+                  </div>
+                </div>
+              )}
+
+              {/* ==================== TAB: PERFIL COMPLETO ==================== */}
+              {activeTab === 'profile' && !showProfileConfig && !showPrivacy && !showHelp && (
+                <div className={`h-full overflow-y-auto no-scrollbar p-6 pt-16 flex flex-col items-center pb-28 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
+                  
+                  <div className="w-24 h-24 bg-[#00B0FF] rounded-[2rem] shadow-lg mb-4 flex items-center justify-center text-white text-3xl font-black relative">
+                    D
+                    <div className="absolute -bottom-2 -right-2 bg-emerald-500 w-6 h-6 rounded-full border-4 border-slate-950"></div>
+                  </div>
+                  <h2 className="text-2xl font-black tracking-tight">Dylan Luisjuan Rico</h2>
+                  <p className="text-[10px] text-[#00B0FF] font-bold mb-6 uppercase tracking-widest">{accessibility.language === 'en' ? 'Zapopan, Mexico' : 'Zapopan, Jalisco'}</p>
+
+                  <div className="flex gap-3 w-full mb-8">
+                    <div className={`flex-1 rounded-2xl p-3 text-center border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                      <div className="text-xl font-black text-[#00B0FF] flex items-center justify-center gap-1"><FileText size={14}/> 12</div>
+                      <div className="text-[8px] font-bold text-slate-500 uppercase mt-1">Postulaciones</div>
+                    </div>
+                    <div className={`flex-1 rounded-2xl p-3 text-center border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                      <div className="text-xl font-black text-purple-500 flex items-center justify-center gap-1"><Eye size={14}/> 45</div>
+                      <div className="text-[8px] font-bold text-slate-500 uppercase mt-1">Vistas de Perfil</div>
+                    </div>
+                    <div className={`flex-1 rounded-2xl p-3 text-center border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                      <div className="text-xl font-black text-yellow-500 flex items-center justify-center gap-1"><Zap size={14}/> 8</div>
+                      <div className="text-[8px] font-bold text-slate-500 uppercase mt-1">Matches {'>'}90%</div>
+                    </div>
+                  </div>
+
+                  <div className="w-full space-y-5">
+                    <div className={`rounded-3xl p-5 shadow-sm border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                      <h4 className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-4">Cuenta</h4>
+                      <div className="space-y-2">
+                        <button onClick={() => setShowProfileConfig(true)} className={`w-full flex items-center justify-between group p-2 rounded-xl transition-all ${isDark ? 'hover:bg-slate-800/50' : 'hover:bg-slate-100'}`}>
+                          <div className="flex items-center gap-3"><div className="p-2 rounded-xl bg-sky-500/10 text-sky-400"><Edit3 size={16} /></div><span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Editar Súper-Perfil</span></div>
+                          <ChevronRight size={16} className="text-slate-500" />
+                        </button>
+                        <div className="w-full flex items-center justify-between p-2">
+                          <div className="flex items-center gap-3"><div className="p-2 rounded-xl bg-purple-500/10 text-purple-400"><Bell size={16} /></div><span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Notificaciones</span></div>
+                          <button onClick={() => setNotifications(!notifications)} className={`w-10 h-5 rounded-full relative transition-colors ${notifications ? 'bg-[#00B0FF]' : 'bg-slate-700'}`}>
+                            <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${notifications ? 'left-[22px]' : 'left-0.5'}`}></div>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className={`rounded-3xl p-5 shadow-sm border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                      <h4 className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-4">Interfaz & Accesibilidad</h4>
+                      <div className="space-y-4 px-2">
+                        <div className="w-full flex items-center justify-between">
+                          <div className="flex items-center gap-3"><div className="p-2 rounded-xl bg-yellow-500/10 text-yellow-400"><Moon size={16} /></div><span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Modo Oscuro</span></div>
+                          <button onClick={() => {setAccessibility({...accessibility, theme: isDark ? 'light' : 'dark'}); showToast(isDark ? "Modo claro activado" : "Modo oscuro activado");}} className={`w-10 h-5 rounded-full relative transition-colors ${isDark ? 'bg-[#00B0FF]' : 'bg-slate-300'}`}>
+                            <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${isDark ? 'left-[22px]' : 'left-0.5'}`}></div>
+                          </button>
+                        </div>
+                        
+                        <div className="w-full flex items-center justify-between">
+                          <div className="flex items-center gap-3"><div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-500"><Globe size={16} /></div><span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Idioma</span></div>
+                          <select value={accessibility.language} onChange={(e) => setAccessibility({...accessibility, language: e.target.value})} className={`text-[10px] px-2 py-1.5 rounded-lg border-none font-bold text-[#00B0FF] outline-none cursor-pointer ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
+                            <option value="es">ESPAÑOL</option>
+                            <option value="en">ENGLISH</option>
+                          </select>
+                        </div>
+
+                        <div className="w-full flex items-center justify-between">
+                          <div className="flex items-center gap-3"><div className="p-2 rounded-xl bg-slate-500/10 text-slate-400"><Settings size={16} /></div><span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Filtro Daltonismo</span></div>
+                          <select value={accessibility.colorBlind} onChange={(e) => {setAccessibility({...accessibility, colorBlind: e.target.value}); showToast("Filtro visual aplicado");}} className={`text-[10px] px-2 py-1.5 rounded-lg border-none font-bold text-[#00B0FF] outline-none cursor-pointer ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
+                            <option value="none">Desactivado</option>
+                            <option value="protanopia">Protanopia (R-V)</option>
+                            <option value="deuteranopia">Deuteranopia (V-R)</option>
+                            <option value="tritanopia">Tritanopia (A-A)</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className={`rounded-3xl p-5 shadow-sm border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                      <h4 className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-4">Soporte y Legal</h4>
+                      <div className="space-y-2">
+                        <button onClick={() => setShowPrivacy(true)} className={`w-full flex items-center justify-between group p-2 rounded-xl transition-all ${isDark ? 'hover:bg-slate-800/50' : 'hover:bg-slate-100'}`}>
+                          <div className="flex items-center gap-3"><div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400"><Shield size={16} /></div><span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Privacidad y Seguridad</span></div>
+                          <ChevronRight size={16} className="text-slate-500" />
+                        </button>
+                        <button onClick={() => setShowHelp(true)} className={`w-full flex items-center justify-between group p-2 rounded-xl transition-all ${isDark ? 'hover:bg-slate-800/50' : 'hover:bg-slate-100'}`}>
+                          <div className="flex items-center gap-3"><div className="p-2 rounded-xl bg-orange-500/10 text-orange-400"><HelpCircle size={16} /></div><span className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Centro de Ayuda</span></div>
+                          <ChevronRight size={16} className="text-slate-500" />
+                        </button>
+                        <div className={`h-[1px] w-full my-3 ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}></div>
+                        <button onClick={() => showToast("Sesión cerrada exitosamente")} className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-rose-500/10 transition-colors">
+                          <div className="p-2 rounded-xl bg-rose-500/10 text-rose-500"><LogOut size={16} /></div>
+                          <span className="text-sm font-bold text-rose-500">Cerrar Sesión</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-8 text-center opacity-60">
+                    <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-500">SateliTie App</p>
+                    <p className="text-[8px] font-bold text-slate-600 mt-1">Versión 1.0.0-beta (ZMG)</p>
+                  </div>
+                </div>
+              )}
+
+              {/* ==================== MODAL: SÚPER FILTROS ==================== */}
+              {showFilters && (
+                <div className={`absolute inset-0 z-[80] flex flex-col animate-in slide-in-from-bottom duration-300 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
+                  <div className={`p-6 pb-4 flex items-center justify-between border-b ${isDark ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white'}`}>
+                    <h2 className="text-xl font-black uppercase tracking-tight flex items-center gap-2"><Filter size={20} className="text-[#00B0FF]"/> Súper Filtros</h2>
+                    <button onClick={() => setShowFilters(false)} className={`p-2 rounded-full ${isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-200 text-slate-600'}`}><X size={18}/></button>
+                  </div>
+                  <div className="flex-1 overflow-y-auto p-6 space-y-8 no-scrollbar">
+                    <div>
+                      <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1.5"><Calendar size={12}/> Fecha de Publicación</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {['Últimas 24h', 'Últimos 3 días', 'Última semana'].map(v => (
+                          <button key={v} className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${isDark ? 'bg-slate-900 border-slate-700 text-slate-400 focus:bg-[#00B0FF] focus:text-white focus:border-[#00B0FF]' : 'bg-white border-slate-200 text-slate-600 focus:bg-[#00B0FF] focus:text-white focus:border-[#00B0FF]'}`}>{v}</button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1.5"><Zap size={12}/> Tipo de Postulación</h3>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button className="p-3 rounded-xl text-xs font-bold border bg-[#00B0FF]/10 border-[#00B0FF] text-[#00B0FF]">Súper-Perfil Rápida</button>
+                        <button className={`p-3 rounded-xl text-xs font-bold border ${isDark ? 'bg-slate-900 border-slate-700 text-slate-400' : 'bg-white border-slate-200 text-slate-600'}`}>Sitio Externo</button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1.5"><Heart size={12}/> Valores & Cultura Organizacional</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {['Salud Mental', 'Feminista', 'LGBT+ Friendly', 'Eco-friendly', 'Vegano', 'Pet Friendly', 'Inclusivo'].map(v => (
+                          <button key={v} className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all hover:border-[#00B0FF] ${isDark ? 'bg-slate-900 border-slate-700 text-slate-400' : 'bg-white border-slate-200 text-slate-600'}`}>{v}</button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1.5"><Award size={12}/> Beneficios Extra</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {['SGMM', 'Fondo de Ahorro', 'Vales de Despensa', 'Días Libres', 'Guardería', 'Gimnasio'].map(v => (
+                          <button key={v} className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all hover:border-[#00B0FF] ${isDark ? 'bg-slate-900 border-slate-700 text-slate-400' : 'bg-white border-slate-200 text-slate-600'}`}>{v}</button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <div className={`p-6 border-t ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                    <button onClick={() => { setShowFilters(false); showToast("Súper-Filtros aplicados"); }} className="w-full bg-[#00B0FF] text-white py-4 rounded-3xl font-black uppercase tracking-widest shadow-lg active:scale-95 transition-transform">Aplicar Filtros</button>
+                  </div>
+                </div>
+              )}
+
+              {/* ==================== MODAL: CONFIGURAR PERFIL ==================== */}
+              {showProfileConfig && (
+                <div className={`absolute inset-0 z-[80] flex flex-col animate-in slide-in-from-right duration-300 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
+                  <div className={`p-6 pb-4 flex items-center gap-4 border-b ${isDark ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white'}`}>
+                    <button onClick={() => setShowProfileConfig(false)} className={`p-2 rounded-full ${isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-200 text-slate-600'}`}><ChevronLeft size={20}/></button>
+                    <h2 className="text-xl font-black uppercase tracking-tight">Editar Súper-Perfil</h2>
+                  </div>
+                  <div className="flex-1 overflow-y-auto p-6 space-y-6 no-scrollbar">
+                    <div className="flex justify-center mb-6">
+                      <div className="w-28 h-28 rounded-[2rem] bg-[#00B0FF] flex items-center justify-center relative shadow-xl">
+                        <span className="text-4xl font-black text-white">D</span>
+                        <button className="absolute -bottom-2 -right-2 bg-slate-800 text-white p-2.5 rounded-xl border-2 border-slate-950"><Edit3 size={16}/></button>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      <div>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-1 block">Nombre Completo</label>
+                        <input type="text" defaultValue="Dylan Luisjuan Rico" className={`w-full p-4 rounded-2xl font-bold text-sm outline-none border focus:border-[#00B0FF] ${isDark ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-800'}`} />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-1 block">Profesión / Título</label>
+                        <input type="text" defaultValue="Innovador UI/UX" className={`w-full p-4 rounded-2xl font-bold text-sm outline-none border focus:border-[#00B0FF] ${isDark ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-800'}`} />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-1 block">Link a Portafolio (GitHub, Behance)</label>
+                        <input type="url" defaultValue="https://github.com/dylan" className={`w-full p-4 rounded-2xl font-bold text-sm outline-none border focus:border-[#00B0FF] text-[#00B0FF] ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`} />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-1 block">Bio / Intereses</label>
+                        <textarea rows="3" defaultValue="Apasionado por la tecnología, el diseño inclusivo y la movilidad urbana en Guadalajara." className={`w-full p-4 rounded-2xl font-bold text-sm outline-none border focus:border-[#00B0FF] resize-none ${isDark ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-800'}`}></textarea>
+                      </div>
+                    </div>
+                  </div>
+                  <div className={`p-6 border-t ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                    <button onClick={() => { setShowProfileConfig(false); showToast("Perfil actualizado"); }} className="w-full bg-[#00B0FF] text-white py-4 rounded-2xl font-black uppercase tracking-widest shadow-lg">Guardar Cambios</button>
+                  </div>
+                </div>
+              )}
+
+              {/* ==================== MODAL: PRIVACIDAD Y SEGURIDAD ==================== */}
+              {showPrivacy && (
+                <div className={`absolute inset-0 z-[80] flex flex-col animate-in slide-in-from-right duration-300 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
+                  <div className={`p-6 pb-4 flex items-center gap-4 border-b ${isDark ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white'}`}>
+                    <button onClick={() => setShowPrivacy(false)} className={`p-2 rounded-full ${isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-200 text-slate-600'}`}><ChevronLeft size={20}/></button>
+                    <h2 className="text-xl font-black uppercase tracking-tight">Privacidad y Seg.</h2>
+                  </div>
+                  <div className="flex-1 overflow-y-auto p-6 space-y-6 no-scrollbar">
+                    <div className="flex justify-center mb-2">
+                      <ShieldCheck size={60} className="text-emerald-500" />
+                    </div>
+                    <h3 className="text-center font-black text-2xl">Protección LFPDPPP</h3>
+                    <p className="text-center text-sm text-slate-400 font-medium">En SateliTie nos tomamos tu seguridad en serio. Tus datos de geolocalización y perfil están protegidos por cifrado de nivel militar.</p>
+                    
+                    <div className={`p-5 rounded-3xl border space-y-4 ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                      <div className="flex items-start gap-4">
+                        <Shield size={24} className="text-[#00B0FF] shrink-0" />
+                        <div><h4 className="font-bold text-sm">Cifrado E2EE</h4><p className="text-xs text-slate-500 mt-1">Tus chats y documentos están cifrados de extremo a extremo.</p></div>
+                      </div>
+                      <div className="w-full h-px bg-slate-800"></div>
+                      <div className="flex items-start gap-4">
+                        <MapIcon size={24} className="text-purple-500 shrink-0" />
+                        <div><h4 className="font-bold text-sm">Geolocalización Anónima</h4><p className="text-xs text-slate-500 mt-1">Tu ubicación exacta nunca se comparte con las empresas hasta que firmas contrato.</p></div>
+                      </div>
+                    </div>
+
+                    <div onClick={() => showToast("Descargando PDF de Aviso de Privacidad...")} className={`p-4 rounded-2xl border flex items-center justify-between cursor-pointer group ${isDark ? 'bg-slate-900 border-slate-800 hover:border-sky-500' : 'bg-white border-slate-200 hover:border-sky-500'}`}>
+                       <div className="flex items-center gap-3">
+                         <div className="p-2 bg-rose-500/10 text-rose-500 rounded-lg"><Code size={16}/></div>
+                         <div><p className="font-bold text-sm">Aviso_Privacidad_2026.pdf</p><p className="text-[10px] text-slate-500 font-bold uppercase">Documento Legal Oficial</p></div>
+                       </div>
+                       <ChevronRight size={16} className="text-slate-500"/>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ==================== MODAL: CENTRO DE AYUDA ==================== */}
+              {showHelp && (
+                <div className={`absolute inset-0 z-[80] flex flex-col animate-in slide-in-from-right duration-300 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
+                  <div className={`p-6 pb-4 flex items-center gap-4 border-b ${isDark ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white'}`}>
+                    <button onClick={() => setShowHelp(false)} className={`p-2 rounded-full ${isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-200 text-slate-600'}`}><ChevronLeft size={20}/></button>
+                    <h2 className="text-xl font-black uppercase tracking-tight">Centro de Ayuda</h2>
+                  </div>
+                  <div className="flex-1 overflow-y-auto p-6 space-y-6 no-scrollbar">
+                    
+                    <div className={`p-5 rounded-3xl border text-center ${isDark ? 'bg-sky-900/20 border-sky-900/50' : 'bg-sky-50 border-sky-100'}`}>
+                      <h3 className="font-black text-[#00B0FF] text-lg mb-2">¿En qué te ayudamos?</h3>
+                      <p className="text-xs text-slate-400 font-medium">Nuestro equipo de soporte ZMG está disponible 24/7.</p>
+                    </div>
+
+                    <div className="space-y-3">
+                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2 mb-2">Preguntas Frecuentes</h4>
+                      {['¿Cómo aplico a una vacante?', '¿Qué es el Súper-Perfil?', 'Fallas con el mapa de Mi Macro'].map((q, i) => (
+                        <div key={i} className={`p-4 rounded-2xl border flex items-center justify-between cursor-pointer ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                          <p className="font-bold text-xs">{q}</p>
+                          <ChevronRight size={14} className="text-slate-500"/>
+                        </div>
+                      ))}
+                    </div>
+
+                    <button onClick={() => showToast("Iniciando chat con soporte técnico...")} className="w-full bg-slate-800 text-white border-2 border-[#00B0FF] py-4 rounded-2xl font-black uppercase tracking-widest shadow-lg flex justify-center items-center gap-3">
+                      <MessageSquare size={18}/> Contactar a Soporte
+                    </button>
+                  </div>
+                </div>
+              )}
+
+            </div>
+
+            {/* ==================== NAVEGACIÓN INFERIOR ESTÁTICA ==================== */}
+            <div className={`absolute bottom-0 left-0 right-0 h-20 backdrop-blur-3xl border-t px-8 flex justify-between items-center z-50 rounded-b-3xl pb-2 ${isDark ? 'bg-slate-950/80 border-slate-800' : 'bg-white/90 border-slate-200'}`}>
+              <button onClick={() => {setActiveTab('explore'); setActiveChat(null); setShowFilters(false);}} className={`flex flex-col items-center gap-1 transition-all ${activeTab === 'explore' ? 'text-[#00B0FF] scale-110' : isDark ? 'text-slate-600 hover:text-slate-400' : 'text-slate-400 hover:text-slate-600'}`}>
+                <MapIcon size={24} fill={activeTab === 'explore' ? 'currentColor' : 'none'} strokeWidth={2} />
+                <span className="text-[8px] font-black uppercase tracking-widest">Explorar</span>
+              </button>
+              <button onClick={() => {setActiveTab('messages'); setShowFilters(false);}} className={`flex flex-col items-center gap-1 transition-all relative ${activeTab === 'messages' ? 'text-[#00B0FF] scale-110' : isDark ? 'text-slate-600 hover:text-slate-400' : 'text-slate-400 hover:text-slate-600'}`}>
+                <MessageSquare size={24} fill={activeTab === 'messages' ? 'currentColor' : 'none'} strokeWidth={2} />
+                <span className="absolute top-0 right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-slate-950"></span>
+                <span className="text-[8px] font-black uppercase tracking-widest">Buzón</span>
+              </button>
+              <button onClick={() => {setActiveTab('profile'); setActiveChat(null); setShowFilters(false);}} className={`flex flex-col items-center gap-1 transition-all ${activeTab === 'profile' ? 'text-[#00B0FF] scale-110' : isDark ? 'text-slate-600 hover:text-slate-400' : 'text-slate-400 hover:text-slate-600'}`}>
+                <User size={24} fill={activeTab === 'profile' ? 'currentColor' : 'none'} strokeWidth={2} />
+                <span className="text-[8px] font-black uppercase tracking-widest">Perfil</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      );
+    };
+
+    // --- TERMINA TU CÓDIGO ORIGINAL ---
+
+    // 3. Montamos la aplicación usando el método moderno de React 18
+    const root = createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
